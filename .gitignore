@@ -1,0 +1,3 @@
+dataset/raw/nuga_bank_transactions.csv
+dataset/transformed/
+.env
