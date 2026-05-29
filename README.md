@@ -1,45 +1,41 @@
-# Nuga Bank ETL & OLAP Data Warehouse Pipeline
+# Nuga Bank ETL Pipeline with PySpark & PostgreSQL
 
 ## Project Overview
 
 This project demonstrates the design and implementation of an end-to-end ETL (Extract, Transform, Load) pipeline for banking transaction analytics using PySpark and PostgreSQL.
 
-The pipeline extracts raw banking transaction data from CSV, performs data cleaning and transformation in PySpark, models the data into an OLAP star schema, and loads the transformed warehouse tables into PostgreSQL for downstream analytics and reporting.
-
-The project was designed to simulate a modern data engineering workflow using industry-relevant tools and best practices.
+The pipeline extracts raw banking transaction data from CSV, performs data cleaning and transformation using PySpark, models the data into a dimensional warehouse, stores transformed outputs in Parquet format, and loads the warehouse tables into PostgreSQL for analytics and reporting.
 
 ---
 
-# Business Problem
+## Business Problem
 
-Financial transaction datasets are often:
-- large
-- inconsistent
-- poorly structured for analytics
-- difficult to query efficiently
+Raw transactional data is often difficult to analyze due to:
 
-This project transforms raw transactional data into a structured analytical warehouse optimized for:
-- reporting
-- OLAP analytics
-- dashboarding
-- business intelligence workflows
+- Missing values
+- Inconsistent structures
+- Lack of analytical modeling
+- Poor reporting performance
+
+This project transforms raw banking transaction data into an analytics-ready warehouse using dimensional modeling techniques.
 
 ---
 
-# Tech Stack
+## Tech Stack
 
 - Python
 - PySpark
 - PostgreSQL
 - JDBC
 - Parquet
-- Jupyter Notebook
 - SQLAlchemy
+- Jupyter Notebook
+- dotenv
 - Git & GitHub
 
 ---
 
-# Architecture
+## Architecture
 
 ```text
 Raw CSV Data
@@ -48,64 +44,87 @@ PySpark Extraction
       ↓
 Data Cleaning & Transformation
       ↓
-OLAP Star Schema Modeling
+Dimensional Modeling
       ↓
-Parquet Warehouse Layer
+Parquet Storage Layer
       ↓
 PostgreSQL Data Warehouse
       ↓
-Analytics / BI Consumption
+Analytics & Reporting
 ```
 
 ---
 
-# Key Features
+## Key Features
 
-## ETL Pipeline
+### Data Extraction
 
-- Extracted banking transaction data from CSV
-- Built scalable PySpark transformation workflows
-- Applied datatype-aware null handling strategies
-- Performed schema validation and data quality checks
+- Extracted raw banking transaction data from CSV files
+- Automatically inferred data schema using PySpark
 
-## OLAP Data Warehouse Modeling
+### Data Cleaning & Transformation
+
+- Performed null value analysis
+- Applied datatype-specific null handling
+- Standardized timestamp fields
+- Validated data quality after transformation
+
+### Dimensional Modeling
 
 Designed and implemented a star schema consisting of:
-- Fact table
-- Multiple dimension tables
 
-### Fact Table
-- `fact_transactions`
+#### Fact Table
 
-### Dimension Tables
-- `dim_customer`
-- `dim_category`
-- `dim_payment`
-- `dim_transaction_type`
-- `dim_date`
+- fact_transactions
+
+#### Dimension Tables
+
+- dim_customer
+- dim_category
+- dim_payment
+- dim_transaction_type
+- dim_date
+
+### Surrogate Key Generation
+
+Generated warehouse surrogate keys using PySpark window functions (`row_number()`):
+
+- customer_id
+- category_id
+- payment_id
+- transaction_type_id
+- transaction_id
+
+Date keys were generated using the `yyyyMMdd` format.
+
+### Data Standardization
+
+- Converted all warehouse column names to lowercase
+- Improved PostgreSQL compatibility
+- Simplified SQL querying
+
+### Data Storage
+
+- Stored transformed tables as Parquet files
+- Loaded warehouse tables into PostgreSQL using Spark JDBC
 
 ---
 
-# Data Cleaning & Transformation
+## Data Cleaning Strategy
 
-Implemented production-style data cleaning techniques including:
-- datatype-specific null handling
-- timestamp normalization
-- surrogate key generation
-- schema validation
-- dimensional modeling
-
-## Null Handling Strategy
+### Null Handling
 
 | Datatype | Strategy |
-|---|---|
+|-----------|-----------|
 | String Columns | Filled with `"Unknown"` |
 | Numeric Columns | Filled with `0` |
-| Last_Updated Columns | Filled with `current_timestamp()` |
+| Timestamp Columns | Filled using `current_timestamp()` |
 
 ---
 
-# OLAP Star Schema
+## Warehouse Design
+
+The warehouse follows a star schema design:
 
 ```text
                     dim_customer
@@ -120,40 +139,48 @@ dim_transaction_type --- fact_transactions --- dim_payment
                         dim_date
 ```
 
+This design supports efficient analytical queries and reporting workloads.
+
 ---
 
-# Data Storage Strategy
+## Data Storage Strategy
 
 | Layer | Format |
-|---|---|
+|---------|---------|
 | Raw Layer | CSV |
 | Transformed Layer | Parquet |
 | Warehouse Layer | PostgreSQL |
 
-Parquet was used for transformed outputs to improve:
-- compression
-- schema preservation
-- Spark query performance
-- analytical efficiency
+Parquet was selected because it provides:
+
+- Columnar storage
+- Schema preservation
+- Better compression
+- Improved analytical performance
 
 ---
 
-# PostgreSQL Warehouse Loading
+## PostgreSQL Warehouse Loading
 
-The transformed dimension and fact tables were loaded into PostgreSQL using Spark JDBC integration.
+The transformed warehouse tables were loaded into PostgreSQL using Spark JDBC integration.
 
-Warehouse loading included:
-- table overwrite strategy
-- JDBC configuration
-- environment variable management using `.env`
-- modular warehouse loading logic
+### Loaded Tables
+
+- dim_customer
+- dim_category
+- dim_payment
+- dim_transaction_type
+- dim_date
+- fact_transactions
+
+Database credentials were managed securely using environment variables stored in a `.env` file.
 
 ---
 
-# Project Structure
+## Project Structure
 
 ```text
-NUGA_BANK/
+NUGA_BANK_ETL_PIPELINE/
 │
 ├── dataset/
 │   ├── raw/
@@ -173,37 +200,38 @@ NUGA_BANK/
 
 ---
 
-# Key Data Engineering Concepts Demonstrated
+## Key Data Engineering Concepts Demonstrated
 
 - ETL Pipeline Development
-- PySpark Transformations
-- Data Cleaning
+- PySpark Data Processing
+- Data Cleaning & Validation
 - Dimensional Modeling
 - Star Schema Design
-- OLAP Warehousing
-- JDBC Integration
-- PostgreSQL Loading
-- Parquet Data Storage
 - Surrogate Key Generation
+- Window Functions
+- PostgreSQL Data Warehousing
+- Spark JDBC Integration
+- Parquet Data Storage
 - Environment Variable Management
 - Git Version Control
 
 ---
 
-# Future Improvements
+## Future Improvements
 
 Potential future enhancements include:
+
 - Apache Airflow orchestration
 - Incremental loading strategies
 - Slowly Changing Dimensions (SCD Type 2)
 - Docker containerization
-- Cloud storage integration (AWS S3 / Azure Data Lake)
+- Cloud deployment (AWS/Azure)
 - Power BI dashboard integration
 
 ---
 
-# Author
+## Author
 
-Chukwuemeka Nwankwo
+**Chukwuemeka Nwankwo**
 
 Aspiring Data Engineer focused on building scalable ETL pipelines, modern data warehouse solutions, and analytics-ready data platforms.
